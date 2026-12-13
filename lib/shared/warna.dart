@@ -9,14 +9,16 @@ class Warna {
   // Warna dasar hijau, dari yang paling gelap sampai yang paling terang
   static const hijauGelap = Color(0xFF0A2E20);
   static const hijauTua = Color(0xFF0F4A33);
-  static const hijauUtama = Color(0xFF2FA55A);
-  static const hijauMuda = Color(0xFF7ED957);
+  static const hijauUtama = Color(0xFF358D69);
+  static const hijauMuda = Color(0xFFC9F58F);
 
   // Warna untuk kartu putih, teks, dan peringatan
-  static const kartu = Color(0xFFF6FAF6);
-  static const teks = Color(0xFF14261C);
-  static const teksRedup = Color(0xFF6B7F73);
-  static const merah = Color(0xFFE5484D); // dipakai untuk aksi hapus dan pesan error
+  static const kartu = Color(0xFFF5FAF5);
+  static const teks = Color(0xFF153B2C);
+  static const teksRedup = Color(0xFF50685E);
+  static const merah = Color(
+    0xFFE5484D,
+  ); // dipakai untuk aksi hapus dan pesan error
 
   /// Gradien latar halaman: hijau tua di atas, hijau gelap di bawah.
   static const latar = LinearGradient(
@@ -27,5 +29,5 @@ class Warna {
 
   /// Putih transparan untuk panel di atas latar gelap.
   /// Memakai getter (bukan const) karena withValues bukan konstanta.
-  static Color get panel => Colors.white.withValues(alpha: 0.08);
+  static Color get panel => Colors.white.withValues(alpha: 0.78);
 }

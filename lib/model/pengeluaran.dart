@@ -40,7 +40,9 @@ class Pengeluaran extends Equatable {
     required this.tanggal,
     DateTime? dicatatPada,
     this.catatan = '',
-  }) : dicatatPada = dicatatPada ?? DateTime.now(); // transaksi baru otomatis dicatat "sekarang"
+  }) : dicatatPada =
+           dicatatPada ??
+           DateTime.now(); // transaksi baru otomatis dicatat "sekarang"
 
   /// Membuat objek dari satu baris hasil query SQLite.
   /// Kolom di database bertipe sederhana (teks dan angka), jadi perlu dikonversi:
@@ -62,7 +64,8 @@ class Pengeluaran extends Equatable {
     'kategori': kategori.name,
     'nominal': nominal,
     'tunai': tunai ? 1 : 0, // SQLite tidak punya tipe boolean
-    'tanggal': hanyaTanggal(tanggal).toIso8601String(), // jam dibuang, hanya tanggal
+    'tanggal': hanyaTanggal(tanggal)
+        .toIso8601String(), // jam dibuang, hanya tanggal
     'dicatat_pada': dicatatPada.toIso8601String(),
     'catatan': catatan,
   };
@@ -81,7 +84,15 @@ class Pengeluaran extends Equatable {
 
   /// Daftar properti yang dibandingkan Equatable saat menguji kesetaraan dua objek.
   @override
-  List<Object?> get props => [id, kategori, nominal, tunai, tanggal, dicatatPada, catatan];
+  List<Object?> get props => [
+    id,
+    kategori,
+    nominal,
+    tunai,
+    tanggal,
+    dicatatPada,
+    catatan,
+  ];
 }
 
 /// Extension supaya sekumpulan transaksi bisa langsung dijumlahkan:

@@ -13,7 +13,8 @@ class FormPengeluaranViewModel extends ChangeNotifier {
   /// Transaksi yang sedang diedit. Null berarti form dalam mode tambah.
   final Pengeluaran? awal;
 
-  Kategori? _kategori; // null pada form baru: kategori belum terpilih (US-01 AC-08)
+  Kategori?
+  _kategori; // null pada form baru: kategori belum terpilih (US-01 AC-08)
   bool _tunai;
   DateTime _tanggal;
 
@@ -23,9 +24,9 @@ class FormPengeluaranViewModel extends ChangeNotifier {
   /// [tunaiDefault] adalah metode awal untuk form baru (lihat tunaiTerakhir di ViewModel utama).
   /// Pada mode edit, semua nilai diambil dari transaksi yang diedit.
   FormPengeluaranViewModel({this.awal, required bool tunaiDefault})
-      : _kategori = awal?.kategori,
-        _tunai = awal?.tunai ?? tunaiDefault,
-        _tanggal = awal?.tanggal ?? DateTime.now();
+    : _kategori = awal?.kategori,
+      _tunai = awal?.tunai ?? tunaiDefault,
+      _tanggal = awal?.tanggal ?? DateTime.now();
 
   bool get modeEdit => awal != null;
   Kategori? get kategori => _kategori;

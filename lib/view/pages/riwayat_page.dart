@@ -27,17 +27,29 @@ class RiwayatPage extends StatelessWidget {
           if (grup.isEmpty) {
             return Center(
               child: Padding(
-                padding: const EdgeInsets.all(32),
+                padding: const EdgeInsets.fromLTRB(32, 24, 32, 116),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.account_balance_wallet_rounded, size: 72, color: Warna.hijauMuda),
+                    const Icon(
+                      Icons.account_balance_wallet_rounded,
+                      size: 72,
+                      color: Warna.hijauUtama,
+                    ),
                     const SizedBox(height: 16),
-                    const Text('Belum ada pengeluaran',
-                        style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+                    const Text(
+                      'Belum ada pengeluaran',
+                      style: TextStyle(
+                        color: Warna.teks,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                     const SizedBox(height: 8),
-                    const Text('Mulai catat pengeluaran pertamamu, yuk!',
-                        style: TextStyle(color: Colors.white70)),
+                    const Text(
+                      'Mulai catat pengeluaran pertamamu, yuk!',
+                      style: TextStyle(color: Warna.teksRedup),
+                    ),
                     const SizedBox(height: 24),
                     TombolUtama(
                       label: 'Tambah Pengeluaran',
@@ -50,10 +62,16 @@ class RiwayatPage extends StatelessWidget {
           }
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 116),
             children: [
-              const Text('Riwayat Pengeluaran',
-                  style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+              const Text(
+                'Riwayat Pengeluaran',
+                style: TextStyle(
+                  color: Warna.teks,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               const SizedBox(height: 16),
               // Satu kartu per hari, berisi subtotal dan daftar transaksi hari itu
               for (final g in grup)
@@ -62,18 +80,31 @@ class RiwayatPage extends StatelessWidget {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: Warna.panel,
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: .8),
+                    ),
                   ),
                   child: Column(
                     children: [
                       Row(
                         children: [
                           Expanded(
-                            child: Text(labelHari(g.tanggal),
-                                style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                            child: Text(
+                              labelHari(g.tanggal),
+                              style: const TextStyle(
+                                color: Warna.teksRedup,
+                                fontSize: 12,
+                              ),
+                            ),
                           ),
-                          Text('Total: ${rupiah(g.total)}',
-                              style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                          Text(
+                            'Total: ${rupiah(g.total)}',
+                            style: const TextStyle(
+                              color: Warna.teksRedup,
+                              fontSize: 12,
+                            ),
+                          ),
                         ],
                       ),
                       for (final p in g.items)

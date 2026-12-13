@@ -35,11 +35,14 @@ class _GerbangAwalState extends State<GerbangAwal> {
               body: Center(child: Text('Gagal memuat data: ${vm.pesanError}')),
             );
           case Status.completed:
-            _tampilWelcome ??= vm.items.isEmpty; // ??= hanya mengisi kalau masih null
+            _tampilWelcome ??=
+                vm.items.isEmpty; // ??= hanya mengisi kalau masih null
             return _tampilWelcome! ? const WelcomePage() : const MainShell();
           default:
-          // notStarted dan loading: tampilkan indikator putar
-            return const Scaffold(body: Center(child: CircularProgressIndicator()));
+            // notStarted dan loading: tampilkan indikator putar
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
         }
       },
     );

@@ -72,15 +72,17 @@ class RekapViewModel extends ChangeNotifier {
   /// Menghitung rekap dari seluruh transaksi untuk bulan yang dipilih.
   /// Pengelompokan memakai tanggal transaksi, bukan waktu pencatatan.
   RekapBulanan hitung(List<Pengeluaran> data) {
-    final bulanIni =
-    data.where((p) => p.tanggal.year == _bulan.year && p.tanggal.month == _bulan.month);
+    final bulanIni = data.where(
+      (p) => p.tanggal.year == _bulan.year && p.tanggal.month == _bulan.month,
+    );
 
     // Menjumlahkan nominal per kategori
     final perKategori = <Kategori, int>{};
     for (final p in bulanIni) {
       perKategori[p.kategori] = (perKategori[p.kategori] ?? 0) + p.nominal;
     }
-    final urut = perKategori.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    final urut = perKategori.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
 
     return RekapBulanan(
       label: '${namaBulanPanjang[_bulan.month - 1]} ${_bulan.year}',

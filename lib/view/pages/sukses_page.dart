@@ -20,72 +20,103 @@ class SuksesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: LatarGradien(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Ikon centang besar
-              Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  color: Warna.hijauUtama,
-                  borderRadius: BorderRadius.circular(26),
-                ),
-                child: const Icon(Icons.check_rounded, color: Colors.white, size: 60),
-              ),
-              const SizedBox(height: 20),
-              const Text('Pengeluaran\nberhasil dicatat!',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 24),
-
-              // Ringkasan transaksi yang baru disimpan
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Warna.panel,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Column(
-                  children: [
-                    Text(data.kategori.nama,
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
-                    const SizedBox(height: 4),
-                    Text('${rupiah(data.nominal)} · ${data.tunai ? 'Tunai' : 'Digital'}',
-                        style: const TextStyle(color: Colors.white70)),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Lihat Riwayat: ganti ke tab Riwayat, lalu tutup semua halaman
-              // di atas halaman utama (popUntil isFirst kembali ke halaman paling awal)
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white38),
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Ikon centang besar
+                Container(
+                  width: 96,
+                  height: 96,
+                  decoration: BoxDecoration(
+                    color: Warna.hijauUtama,
+                    borderRadius: BorderRadius.circular(26),
                   ),
-                  onPressed: () {
-                    context.read<NavigasiViewModel>().pilih(1);
-                    Navigator.popUntil(context, (r) => r.isFirst);
-                  },
-                  child: const Text('Lihat Riwayat'),
+                  child: const Icon(
+                    Icons.check_rounded,
+                    color: Colors.white,
+                    size: 60,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              // Tambah Lagi: membuka form kosong, menggantikan layar Sukses ini
-              TombolUtama(
-                label: 'Tambah Lagi',
-                onTap: () => bukaFormPengeluaran(context, ganti: true),
-              ),
-            ],
+                const SizedBox(height: 20),
+                const Text(
+                  'Pengeluaran\nberhasil dicatat!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Warna.teks,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Ringkasan transaksi yang baru disimpan
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Warna.panel,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: .8),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Icon(
+                        data.kategori.ikon,
+                        color: data.kategori.warna,
+                        size: 30,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        data.kategori.nama,
+                        style: const TextStyle(
+                          color: Warna.teks,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${rupiah(data.nominal)} · ${data.tunai ? 'Tunai' : 'Digital'}',
+                        style: const TextStyle(color: Warna.teksRedup),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Lihat Riwayat: ganti ke tab Riwayat, lalu tutup semua halaman
+                // di atas halaman utama (popUntil isFirst kembali ke halaman paling awal)
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Warna.teks,
+                      side: const BorderSide(color: Colors.black26),
+                      padding: const EdgeInsets.symmetric(vertical: 15),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    onPressed: () {
+                      context.read<NavigasiViewModel>().pilih(1);
+                      Navigator.popUntil(context, (r) => r.isFirst);
+                    },
+                    child: const Text('Lihat Riwayat'),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                // Tambah Lagi: membuka form kosong, menggantikan layar Sukses ini
+                TombolUtama(
+                  label: 'Tambah Lagi',
+                  onTap: () => bukaFormPengeluaran(context, ganti: true),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -57,14 +57,20 @@ class PengeluaranRepositorySqlite implements PengeluaranRepository {
   Future<List<Pengeluaran>> ambilSemua() async {
     final db = await _db;
     // Urut dari tanggal terbaru; kalau tanggal sama, dari waktu pencatatan terbaru
-    final baris = await db.query(_tabel, orderBy: 'tanggal DESC, dicatat_pada DESC');
+    final baris = await db.query(
+      _tabel,
+      orderBy: 'tanggal DESC, dicatat_pada DESC',
+    );
     return baris.map(Pengeluaran.fromMap).toList();
   }
 
   @override
   Future<Pengeluaran> tambah(Pengeluaran p) async {
     final db = await _db;
-    final id = await db.insert(_tabel, p.toMap()); // insert mengembalikan id baris baru
+    final id = await db.insert(
+      _tabel,
+      p.toMap(),
+    ); // insert mengembalikan id baris baru
     return p.copyWith(id: id);
   }
 

@@ -12,14 +12,21 @@ import '../../shared/warna.dart';
 import '../../viewmodel/form_pengeluaran_viewmodel.dart';
 import '../../viewmodel/pengeluaran_viewmodel.dart';
 import '../widgets/latar_gradien.dart';
+import '../widgets/soft_glass.dart';
 import '../widgets/tombol_utama.dart';
 import 'sukses_page.dart';
 
 /// Fungsi bantu untuk membuka form dari halaman mana pun.
 /// [awal] diisi untuk mode edit. [ganti] true menggantikan halaman saat ini
 /// (dipakai tombol "Tambah Lagi" di layar Sukses supaya halaman tidak menumpuk).
-void bukaFormPengeluaran(BuildContext context, {Pengeluaran? awal, bool ganti = false}) {
-  final rute = MaterialPageRoute(builder: (_) => FormPengeluaranPage(awal: awal));
+void bukaFormPengeluaran(
+  BuildContext context, {
+  Pengeluaran? awal,
+  bool ganti = false,
+}) {
+  final rute = MaterialPageRoute(
+    builder: (_) => FormPengeluaranPage(awal: awal),
+  );
   if (ganti) {
     Navigator.pushReplacement(context, rute);
   } else {
@@ -73,7 +80,8 @@ class _FormPengeluaranPageState extends State<FormPengeluaranPage> {
       context: context,
       initialDate: vm.tanggal,
       firstDate: DateTime(2020),
-      lastDate: DateTime.now(), // tanggal masa depan tidak bisa dipilih (US-03 AC-03)
+      lastDate:
+          DateTime.now(), // tanggal masa depan tidak bisa dipilih (US-03 AC-03)
     );
     if (pilih != null) vm.pilihTanggal(pilih);
   }
@@ -84,7 +92,9 @@ class _FormPengeluaranPageState extends State<FormPengeluaranPage> {
     // Kedua validasi dijalankan agar semua pesan error tampil sekaligus
     final nominalOk = _formKey.currentState!.validate();
     final kategoriOk = vm.validasiKategori();
-    if (!nominalOk || !kategoriOk || _menyimpan) return; // data tidak valid tidak disimpan (US-01 AC-07)
+    if (!nominalOk || !kategoriOk || _menyimpan) {
+      return;
+    } // data tidak valid tidak disimpan (US-01 AC-07)
 
     // Objek navigasi diambil sebelum await, karena memakai context setelah await
     // bisa bermasalah kalau halaman sudah tertutup
@@ -101,11 +111,15 @@ class _FormPengeluaranPageState extends State<FormPengeluaranPage> {
         pesan.showSnackBar(const SnackBar(content: Text('Perubahan disimpan')));
       } else {
         final tersimpan = await pvm.tambah(data);
-        nav.pushReplacement(MaterialPageRoute(builder: (_) => SuksesPage(data: tersimpan)));
+        nav.pushReplacement(
+          MaterialPageRoute(builder: (_) => SuksesPage(data: tersimpan)),
+        );
       }
     } catch (e) {
       // Kalau penyimpanan gagal, tombol aktif lagi dan pengguna diberi tahu
-      if (mounted) setState(() => _menyimpan = false);
+      if (mounted) {
+        setState(() => _menyimpan = false);
+      }
       pesan.showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
     }
   }
@@ -113,7 +127,10 @@ class _FormPengeluaranPageState extends State<FormPengeluaranPage> {
   /// Judul kecil di atas tiap bagian form.
   Widget _label(String teks) => Padding(
     padding: const EdgeInsets.only(top: 16, bottom: 8),
-    child: Text(teks, style: const TextStyle(fontWeight: FontWeight.w700, color: Warna.teks)),
+    child: Text(
+      teks,
+      style: const TextStyle(fontWeight: FontWeight.w700, color: Warna.teks),
+    ),
   );
 
   @override
@@ -138,10 +155,20 @@ class _FormPengeluaranPageState extends State<FormPengeluaranPage> {
                     children: [
                       IconButton(
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+                        icon: const Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          color: Warna.teks,
+                          size: 20,
+                        ),
                       ),
-                      Text(vm.modeEdit ? 'Edit Pengeluaran' : 'Tambah Pengeluaran',
-                          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
+                      Text(
+                        vm.modeEdit ? 'Edit Pengeluaran' : 'Tambah Pengeluaran',
+                        style: const TextStyle(
+                          color: Warna.teks,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -149,12 +176,8 @@ class _FormPengeluaranPageState extends State<FormPengeluaranPage> {
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    child: Container(
+                    child: GlassSurface(
                       padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Warna.kartu,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
                       child: Form(
                         key: _formKey,
                         child: Column(
@@ -162,8 +185,13 @@ class _FormPengeluaranPageState extends State<FormPengeluaranPage> {
                           children: [
                             // ---------- Nominal ----------
                             // Hanya angka, otomatis berpemisah ribuan, divalidasi oleh ViewModel
-                            const Text('Nominal',
-                                style: TextStyle(fontWeight: FontWeight.w700, color: Warna.teks)),
+                            const Text(
+                              'Nominal',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: Warna.teks,
+                              ),
+                            ),
                             const SizedBox(height: 8),
                             TextFormField(
                               controller: _nominalC,
@@ -172,7 +200,7 @@ class _FormPengeluaranPageState extends State<FormPengeluaranPage> {
                               decoration: const InputDecoration(
                                 prefixText: 'Rp ',
                                 hintText: '0',
-                                border: OutlineInputBorder(),
+
                                 isDense: true,
                               ),
                               validator: vm.validasiNominal,
@@ -187,7 +215,7 @@ class _FormPengeluaranPageState extends State<FormPengeluaranPage> {
                               physics: const NeverScrollableScrollPhysics(), // scroll ditangani induknya
                               mainAxisSpacing: 10,
                               crossAxisSpacing: 10,
-                              childAspectRatio: 1.15,
+                              childAspectRatio: 1.4,
                               children: Kategori.values.map((k) {
                                 final aktif = k == vm.kategori; // kategori terpilih ditandai visual
                                 return GestureDetector(
@@ -195,19 +223,47 @@ class _FormPengeluaranPageState extends State<FormPengeluaranPage> {
                                   child: AnimatedContainer(
                                     duration: const Duration(milliseconds: 150),
                                     decoration: BoxDecoration(
-                                      color: aktif ? const Color(0xFFE3F5E8) : Colors.white,
+                                      color: aktif
+                                          ? const Color(0xFFE3F5E8)
+                                          : Colors.white,
                                       borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
-                                        color: aktif ? Warna.hijauUtama : Colors.black12,
+                                        color: aktif
+                                            ? Warna.hijauUtama
+                                            : Colors.black12,
                                         width: aktif ? 2 : 1,
                                       ),
                                     ),
                                     child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
-                                        Icon(k.ikon, color: k.warna, size: 28),
+                                        Container(
+                                          width: 34,
+                                          height: 34,
+                                          decoration: BoxDecoration(
+                                            color: k.warna.withValues(
+                                              alpha: .18,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              11,
+                                            ),
+                                          ),
+                                          child: Icon(
+                                            k.ikon,
+                                            color: Color.lerp(
+                                              k.warna,
+                                              Colors.black,
+                                              .22,
+                                            ),
+                                            size: 22,
+                                          ),
+                                        ),
                                         const SizedBox(height: 4),
-                                        Text(k.nama, style: const TextStyle(fontSize: 11)),
+                                        Text(
+                                          k.nama,
+                                          style: const TextStyle(fontSize: 11),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -218,8 +274,13 @@ class _FormPengeluaranPageState extends State<FormPengeluaranPage> {
                             if (vm.errorKategori != null)
                               Padding(
                                 padding: const EdgeInsets.only(top: 6),
-                                child: Text(vm.errorKategori!,
-                                    style: const TextStyle(color: Warna.merah, fontSize: 12)),
+                                child: Text(
+                                  vm.errorKategori!,
+                                  style: const TextStyle(
+                                    color: Warna.merah,
+                                    fontSize: 12,
+                                  ),
+                                ),
                               ),
 
                             // ---------- Metode pembayaran ----------
@@ -251,19 +312,30 @@ class _FormPengeluaranPageState extends State<FormPengeluaranPage> {
                             _label('Tanggal'),
                             InkWell(
                               onTap: () => _pilihTanggal(vm),
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(16),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 12,
+                                ),
                                 decoration: BoxDecoration(
                                   border: Border.all(color: Colors.black26),
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.calendar_today_rounded, size: 18, color: Warna.teksRedup),
+                                    const Icon(
+                                      Icons.calendar_today_rounded,
+                                      size: 18,
+                                      color: Warna.teksRedup,
+                                    ),
                                     const SizedBox(width: 10),
-                                    Expanded(child: Text(tanggalPendek(vm.tanggal))),
-                                    const Icon(Icons.keyboard_arrow_down_rounded),
+                                    Expanded(
+                                      child: Text(tanggalPendek(vm.tanggal)),
+                                    ),
+                                    const Icon(
+                                      Icons.keyboard_arrow_down_rounded,
+                                    ),
                                   ],
                                 ),
                               ),
@@ -275,7 +347,7 @@ class _FormPengeluaranPageState extends State<FormPengeluaranPage> {
                               controller: _catatanC,
                               decoration: const InputDecoration(
                                 hintText: 'Contoh: Makan siang',
-                                border: OutlineInputBorder(),
+
                                 isDense: true,
                               ),
                             ),
@@ -283,7 +355,11 @@ class _FormPengeluaranPageState extends State<FormPengeluaranPage> {
 
                             // ---------- Tombol simpan ----------
                             TombolUtama(
-                              label: vm.modeEdit ? 'Simpan Perubahan' : 'Simpan Pengeluaran',
+                              label: _menyimpan
+                                  ? 'Menyimpan...'
+                                  : (vm.modeEdit
+                                        ? 'Simpan Perubahan'
+                                        : 'Simpan Pengeluaran'),
                               onTap: () => _simpan(vm),
                             ),
                           ],
@@ -323,12 +399,19 @@ class _PilihMetode extends StatelessWidget {
         decoration: BoxDecoration(
           color: aktif ? const Color(0xFFE3F5E8) : Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: aktif ? Warna.hijauUtama : Colors.black12, width: aktif ? 2 : 1),
+          border: Border.all(
+            color: aktif ? Warna.hijauUtama : Colors.black12,
+            width: aktif ? 2 : 1,
+          ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(ikon, size: 20, color: aktif ? Warna.hijauUtama : Warna.teksRedup),
+            Icon(
+              ikon,
+              size: 20,
+              color: aktif ? Warna.hijauUtama : Warna.teksRedup,
+            ),
             const SizedBox(width: 6),
             Text(nama, style: const TextStyle(fontWeight: FontWeight.w600)),
           ],

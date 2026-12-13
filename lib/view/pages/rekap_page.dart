@@ -23,10 +23,16 @@ class RekapPage extends StatelessWidget {
           final rekap = rekapVm.hitung(data.items);
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 116),
             children: [
-              const Text('Rekap Pengeluaran',
-                  style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+              const Text(
+                'Rekap Pengeluaran',
+                style: TextStyle(
+                  color: Warna.teks,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               const SizedBox(height: 12),
 
               // Pemilih bulan: panah mati (abu-abu) di batas awal dan batas bulan ini
@@ -34,18 +40,28 @@ class RekapPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
-                    onPressed: rekapVm.bisaMundur ? rekapVm.bulanSebelumnya : null,
+                    onPressed: rekapVm.bisaMundur
+                        ? rekapVm.bulanSebelumnya
+                        : null,
                     icon: const Icon(Icons.chevron_left_rounded),
-                    color: Colors.white,
-                    disabledColor: Colors.white24,
+                    color: Warna.teks,
+                    disabledColor: Colors.black26,
                   ),
-                  Text(rekap.label,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
+                  Text(
+                    rekap.label,
+                    style: const TextStyle(
+                      color: Warna.teks,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                    ),
+                  ),
                   IconButton(
-                    onPressed: rekapVm.bisaMaju ? rekapVm.bulanBerikutnya : null,
+                    onPressed: rekapVm.bisaMaju
+                        ? rekapVm.bulanBerikutnya
+                        : null,
                     icon: const Icon(Icons.chevron_right_rounded),
-                    color: Colors.white,
-                    disabledColor: Colors.white24,
+                    color: Warna.teks,
+                    disabledColor: Colors.black26,
                   ),
                 ],
               ),
@@ -55,33 +71,46 @@ class RekapPage extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: Warna.hijauUtama.withValues(alpha: 0.25),
+                  color: Warna.panel,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Total Pengeluaran',
-                        style: TextStyle(color: Colors.white70, fontSize: 13)),
+                    const Text(
+                      'Total Pengeluaran',
+                      style: TextStyle(color: Warna.teksRedup, fontSize: 13),
+                    ),
                     const SizedBox(height: 4),
-                    Text(rupiah(rekap.total),
-                        style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800)),
+                    Text(
+                      rupiah(rekap.total),
+                      style: const TextStyle(
+                        color: Warna.teks,
+                        fontSize: 30,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 12),
 
               if (rekap.kosong)
-              // Pesan untuk periode tanpa transaksi
+                // Pesan untuk periode tanpa transaksi
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: Warna.panel,
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: .8),
+                    ),
                   ),
-                  child: const Text('Belum ada pengeluaran di bulan ini.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white70)),
+                  child: const Text(
+                    'Belum ada pengeluaran di bulan ini.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Warna.teksRedup),
+                  ),
                 )
               else ...[
                 // Pembagian Tunai dan Digital, lengkap dengan persentase (US-05 AC-04)
@@ -113,50 +142,90 @@ class RekapPage extends StatelessWidget {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: Warna.panel,
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: .8),
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Berdasarkan Kategori',
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                      const Text(
+                        'Berdasarkan Kategori',
+                        style: TextStyle(
+                          color: Warna.teks,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       for (final e in rekap.perKategori)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 7),
-                          child: Row(
+                          child: Column(
                             children: [
-                              Icon(e.key.ikon, color: e.key.warna, size: 22),
-                              const SizedBox(width: 10),
-                              SizedBox(
-                                width: 80,
-                                child: Text(e.key.nama,
-                                    style: const TextStyle(color: Colors.white, fontSize: 12)),
-                              ),
-                              // Batang progres: panjangnya = bagian kategori terhadap total (0.0 sampai 1.0)
-                              Expanded(
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(6),
-                                  child: LinearProgressIndicator(
-                                    value: e.value / rekap.total,
-                                    minHeight: 7,
-                                    backgroundColor: Colors.white12,
-                                    color: Warna.hijauMuda,
+                              Row(
+                                children: [
+                                  Container(
+                                    width: 36,
+                                    height: 36,
+                                    decoration: BoxDecoration(
+                                      color: e.key.warna.withValues(alpha: .18),
+                                      borderRadius: BorderRadius.circular(11),
+                                    ),
+                                    child: Icon(
+                                      e.key.ikon,
+                                      color: Color.lerp(
+                                        e.key.warna,
+                                        Colors.black,
+                                        .24,
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      e.key.nama,
+                                      style: const TextStyle(
+                                        color: Warna.teks,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                  Flexible(
+                                    child: Text(
+                                      rupiah(e.value),
+                                      textAlign: TextAlign.right,
+                                      style: const TextStyle(
+                                        color: Warna.teks,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 10),
-                              SizedBox(
-                                width: 36,
-                                child: Text('${rekap.persen(e.value)}%',
-                                    textAlign: TextAlign.right,
-                                    style: const TextStyle(color: Colors.white70, fontSize: 11)),
-                              ),
-                              SizedBox(
-                                width: 84,
-                                child: Text(rupiah(e.value),
-                                    textAlign: TextAlign.right,
-                                    style: const TextStyle(color: Colors.white, fontSize: 11)),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(6),
+                                      child: LinearProgressIndicator(
+                                        value: e.value / rekap.total,
+                                        minHeight: 8,
+                                        backgroundColor: Colors.black12,
+                                        color: e.key.warna,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Text(
+                                    '${rekap.persen(e.value)}%',
+                                    style: const TextStyle(
+                                      color: Warna.teksRedup,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
@@ -192,19 +261,28 @@ class _KotakMetode extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Warna.panel,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Colors.white.withValues(alpha: .8)),
       ),
       child: Row(
         children: [
-          Icon(ikon, color: Warna.hijauMuda),
+          Icon(ikon, color: Warna.hijauUtama),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('$judul · $persen%', style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                Text(rupiah(nilai),
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                Text(
+                  '$judul · $persen%',
+                  style: const TextStyle(color: Warna.teksRedup, fontSize: 12),
+                ),
+                Text(
+                  rupiah(nilai),
+                  style: const TextStyle(
+                    color: Warna.teks,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ],
             ),
           ),

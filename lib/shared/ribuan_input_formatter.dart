@@ -9,7 +9,10 @@ class RibuanInputFormatter extends TextInputFormatter {
   /// Dipanggil Flutter setiap isi kolom berubah. [newValue] adalah isi baru,
   /// dan nilai yang dikembalikan menjadi isi kolom yang sebenarnya.
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
     // 1) Ambil angkanya saja (titik dan huruf dibuang)
     var digit = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
     // 2) Batasi 10 digit agar tidak melebihi kapasitas int di database
@@ -19,7 +22,10 @@ class RibuanInputFormatter extends TextInputFormatter {
     if (digit.isEmpty) return const TextEditingValue(text: '');
 
     // 4) Sisipkan titik ribuan
-    final teks = digit.replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => '.');
+    final teks = digit.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (m) => '.',
+    );
     return TextEditingValue(
       text: teks,
       // Kursor selalu di akhir teks supaya posisinya tidak melompat

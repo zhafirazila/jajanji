@@ -3,6 +3,7 @@
 // lalu menjalankan aplikasi. Di sinilah tiga lapisan MVVM "disambungkan".
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'repository/pengeluaran_repository.dart';
@@ -18,8 +19,9 @@ import 'viewmodel/rekap_viewmodel.dart';
 void main() {
   // Diperlukan karena kita memakai plugin (sqflite) sebelum runApp dipanggil
   WidgetsFlutterBinding.ensureInitialized();
-  final PengeluaranRepository repo =
-  kIsWeb ? PengeluaranRepositoryMemori() : PengeluaranRepositorySqlite();
+  final PengeluaranRepository repo = kIsWeb
+      ? PengeluaranRepositoryMemori()
+      : PengeluaranRepositorySqlite();
   runApp(JajanjiApp(repository: repo));
 }
 
@@ -37,7 +39,8 @@ class JajanjiApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(
           lazy: false, // dibuat langsung saat aplikasi mulai, tidak menunggu ada yang memintanya
-          create: (_) => PengeluaranViewModel(repository)..muat(), // .. memanggil muat() setelah objek dibuat
+          create: (_) => PengeluaranViewModel(repository)
+            ..muat(), // .. memanggil muat() setelah objek dibuat
         ),
         ChangeNotifierProvider(create: (_) => NavigasiViewModel()),
         ChangeNotifierProvider(create: (_) => RekapViewModel()),
@@ -45,7 +48,37 @@ class JajanjiApp extends StatelessWidget {
       child: MaterialApp(
         title: 'Jajanji',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(useMaterial3: true, colorSchemeSeed: Warna.hijauUtama),
+        theme: ThemeData(
+          useMaterial3: true,
+          colorSchemeSeed: Warna.hijauUtama,
+          scaffoldBackgroundColor: Warna.kartu,
+          inputDecorationTheme: InputDecorationTheme(
+            filled: true,
+            fillColor: Colors.white.withValues(alpha: .8),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: Color(0xFFBCD6C7)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: Warna.hijauUtama, width: 2),
+            ),
+          ),
+        ),
+        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: const SystemUiOverlayStyle(
+            statusBarColor: Color(0xFF075B48),
+            statusBarIconBrightness: Brightness.light,
+            statusBarBrightness: Brightness.dark,
+            systemNavigationBarColor: Color(0xFFEDF5EB),
+            systemNavigationBarIconBrightness: Brightness.dark,
+          ),
+          child: child!,
+        ),
         home: const GerbangAwal(),
       ),
     );

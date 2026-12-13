@@ -1,40 +1,87 @@
-// LAYER: View (halaman).
-// Fungsi file: kerangka utama aplikasi, yaitu navigasi bawah dan penentu halaman yang tampil.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../shared/warna.dart';
 import '../../viewmodel/navigasi_viewmodel.dart';
+import '../widgets/soft_glass.dart';
 import 'beranda_page.dart';
-import 'rekap_page.dart';
 import 'riwayat_page.dart';
+import 'rekap_page.dart';
 
-/// Halaman Pengaturan sengaja belum ada: menurut US-06 AC-05 halaman itu baru ditampilkan
-/// setelah ada fitur yang membutuhkannya (pengingat US-07 atau kategori kustom US-11).
+/// Tiga tab MVP memakai navigasi kaca yang sama.
 class MainShell extends StatelessWidget {
   const MainShell({super.key});
-
-  /// Urutan daftar ini harus sama dengan urutan item di BottomNavigationBar.
   static const _halaman = [BerandaPage(), RiwayatPage(), RekapPage()];
-
   @override
-  Widget build(BuildContext context) {
-    // Consumer membangun ulang kerangka ini setiap tab berpindah
-    return Consumer<NavigasiViewModel>(
-      builder: (context, nav, _) => Scaffold(
-        body: _halaman[nav.tab],
-        bottomNavigationBar: BottomNavigationBar(
-          currentIndex: nav.tab,
-          onTap: nav.pilih, // mengirim indeks tab yang ditekan ke ViewModel
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: Warna.kartu,
-          selectedItemColor: Warna.hijauUtama,
-          unselectedItemColor: Warna.teksRedup,
-          items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: 'Beranda'),
-            BottomNavigationBarItem(icon: Icon(Icons.receipt_long_rounded), label: 'Riwayat'),
-            BottomNavigationBarItem(icon: Icon(Icons.bar_chart_rounded), label: 'Rekap'),
+  Widget build(BuildContext context) => Consumer<NavigasiViewModel>(
+    builder: (context, nav, _) {
+      final bar = SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+        child: GlassSurface(
+          blur: true,
+          radius: 30,
+          padding: const EdgeInsets.all(6),
+          child: Row(
+            children: [
+              _tab(nav, 0, Icons.home_rounded, 'Beranda'),
+              _tab(nav, 1, Icons.receipt_long_rounded, 'Riwayat'),
+              _tab(nav, 2, Icons.bar_chart_rounded, 'Rekap'),
+            ],
+          ),
+        ),
+      );
+      return Scaffold(
+        backgroundColor: SoftGlass.canvas,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            _halaman[nav.tab],
+            Align(alignment: Alignment.bottomCenter, child: bar),
           ],
+        ),
+      );
+    },
+  );
+
+  Widget _tab(NavigasiViewModel nav, int index, IconData icon, String label) {
+    final active = nav.tab == index;
+    final color = active ? SoftGlass.emerald : SoftGlass.muted;
+    return Expanded(
+      child: Semantics(
+        selected: active,
+        button: true,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(24),
+            onTap: () => nav.pilih(index),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(
+                color: active
+                    ? SoftGlass.lime.withValues(alpha: .65)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, color: color, size: 24),
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 12,
+                      fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

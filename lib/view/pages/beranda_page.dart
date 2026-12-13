@@ -1,163 +1,305 @@
-// LAYER: View (halaman).
-// Fungsi file: halaman Beranda (US-06). Menampilkan total bulan ini, tombol Tambah
-// Pengeluaran, jalan pintas ke Riwayat dan Rekap, serta lima transaksi terakhir dicatat.
-// Semua angka dihitung ViewModel; halaman ini hanya menampilkan.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../model/pengeluaran.dart';
 import '../../shared/format.dart';
-import '../../shared/warna.dart';
+import '../../shared/status.dart';
 import '../../viewmodel/navigasi_viewmodel.dart';
 import '../../viewmodel/pengeluaran_viewmodel.dart';
-import '../widgets/item_transaksi.dart';
-import '../widgets/latar_gradien.dart';
-import '../widgets/tombol_utama.dart';
+import '../widgets/soft_glass.dart';
 import 'form_pengeluaran_page.dart';
 
+/// US-06: hanya mengubah View, data tetap berasal dari ViewModel.
 class BerandaPage extends StatelessWidget {
   const BerandaPage({super.key});
-
   @override
   Widget build(BuildContext context) {
-    // read dipakai (bukan watch) karena kita hanya memanggil method pilih,
-    // bukan menampilkan nilai tab, jadi halaman tidak perlu dibangun ulang
     final nav = context.read<NavigasiViewModel>();
-
-    return LatarGradien(
-      // Consumer: setiap data transaksi berubah, bagian ini otomatis digambar ulang (US-06 AC-06)
-      child: Consumer<PengeluaranViewModel>(
-        builder: (context, vm, _) {
-          final terakhir = vm.terakhirDicatat;
-          // ListView dipakai (bukan Column) agar halaman bisa di-scroll dan tidak overflow
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-            children: [
-              // Sapaan
-              const Row(
-                children: [
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: Warna.hijauMuda,
-                    child: Icon(Icons.person_rounded, color: Warna.hijauGelap),
+    return GlassBackground(
+      child: SafeArea(
+        bottom: false,
+        child: Consumer<PengeluaranViewModel>(
+          builder: (context, vm, _) {
+            final now = DateTime.now();
+            final count = vm.items
+                .where(
+                  (p) =>
+                      p.tanggal.year == now.year &&
+                      p.tanggal.month == now.month,
+                )
+                .length;
+            final loading =
+                vm.status == Status.loading || vm.status == Status.notStarted;
+            final failed = vm.status == Status.error;
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 116),
+              children: [
+                const Text(
+                  'jajanji.',
+                  style: TextStyle(
+                    fontSize: 34,
+                    height: 1.1,
+                    letterSpacing: -1.6,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFFE4FACD),
                   ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Text('Halo, Zhafira! 👋',
-                        style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // Total pengeluaran bulan berjalan
-              const Text('Total Pengeluaran Bulan Ini',
-                  style: TextStyle(color: Colors.white70, fontSize: 13)),
-              const SizedBox(height: 4),
-              Text(rupiah(vm.totalBulanIni),
-                  style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 20),
-
-              // Tombol utama yang jelas terlihat (US-06 AC-04)
-              TombolUtama(
-                label: 'Tambah Pengeluaran',
-                onTap: () => bukaFormPengeluaran(context),
-              ),
-              const SizedBox(height: 14),
-
-              // Jalan pintas ke Riwayat dan Rekap (US-06 AC-05)
-              Row(
-                children: [
-                  Expanded(
-                    child: _AksiCepat(
-                      ikon: Icons.history_rounded,
-                      label: 'Riwayat',
-                      onTap: () => nav.pilih(1),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _AksiCepat(
-                      ikon: Icons.bar_chart_rounded,
-                      label: 'Rekap',
-                      onTap: () => nav.pilih(2),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // Panel "Terakhir Dicatat"
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Warna.panel,
-                  borderRadius: BorderRadius.circular(20),
                 ),
-                child: Column(
+                const SizedBox(height: 24),
+                const Text(
+                  'Halo, Zhafira! 👋',
+                  style: TextStyle(
+                    fontSize: 23,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Yuk, catat pengeluaran hari ini!',
+                  style: TextStyle(color: Colors.white, fontSize: 14),
+                ),
+                const SizedBox(height: 22),
+                GlassSurface(
+                  dark: true,
+                  blur: true,
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Total Pengeluaran Bulan Ini',
+                        style: TextStyle(color: Colors.white, fontSize: 14),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                loading || failed
+                                    ? '—'
+                                    : rupiah(vm.totalBulanIni),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 34,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -1,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          const Icon(
+                            Icons.bar_chart_rounded,
+                            color: SoftGlass.lime,
+                            size: 42,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            '${namaBulanPanjang[now.month - 1]} ${now.year}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                            ),
+                          ),
+                          if (!loading && !failed)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: .16),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                '$count transaksi',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                SizedBox(
+                  height: 56,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: SoftGlass.lime,
+                      foregroundColor: SoftGlass.emerald,
+                      shape: const StadiumBorder(),
+                      elevation: 0,
+                    ),
+                    onPressed: loading || failed
+                        ? null
+                        : () => bukaFormPengeluaran(context),
+                    icon: const Icon(Icons.add_rounded, size: 26),
+                    label: const Text(
+                      'Tambah Pengeluaran',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 25),
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        const Expanded(
-                          child: Text('Terakhir Dicatat',
-                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+                    const Expanded(
+                      child: Text(
+                        'Terakhir Dicatat',
+                        style: TextStyle(
+                          color: SoftGlass.ink,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
                         ),
-                        GestureDetector(
-                          onTap: () => nav.pilih(1),
-                          child: const Text('Lihat Semua >',
-                              style: TextStyle(color: Warna.hijauMuda, fontSize: 12)),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => nav.pilih(1),
+                      style: TextButton.styleFrom(
+                        foregroundColor: SoftGlass.emerald,
+                      ),
+                      child: const Text('Lihat semua ›'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                if (loading)
+                  const Center(
+                    child: CircularProgressIndicator(color: SoftGlass.emerald),
+                  )
+                else if (failed)
+                  GlassSurface(
+                    child: Column(
+                      children: [
+                        const Text(
+                          'Pengeluaran belum dapat dimuat.',
+                          style: TextStyle(color: SoftGlass.ink),
+                        ),
+                        TextButton(
+                          onPressed: () => vm.muat(),
+                          child: const Text('Coba lagi'),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    // Tampilan kosong kalau belum ada transaksi (US-06 AC-07)
-                    if (terakhir.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Text(
+                  )
+                else if (vm.terakhirDicatat.isEmpty)
+                  const GlassSurface(
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.receipt_long_rounded,
+                          color: SoftGlass.green,
+                          size: 36,
+                        ),
+                        SizedBox(height: 10),
+                        Text(
                           'Belum ada pengeluaran.\nMulai catat pengeluaran pertamamu, yuk!',
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.white70, height: 1.4),
+                          style: TextStyle(color: SoftGlass.ink, height: 1.5),
                         ),
-                      )
-                    else
-                    // Tanda ... (spread) memasukkan setiap item hasil map ke dalam children
-                      ...terakhir.map((p) => ItemTransaksi(pengeluaran: p, minus: true)),
-                  ],
-                ),
-              ),
-            ],
-          );
-        },
+                      ],
+                    ),
+                  )
+                else
+                  ...vm.terakhirDicatat.map(
+                    (p) => Padding(
+                      padding: const EdgeInsets.only(bottom: 9),
+                      child: _RecentTransaction(p: p),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
 }
 
-/// Tombol jalan pintas (ikon dan label) di bawah tombol Tambah Pengeluaran.
-class _AksiCepat extends StatelessWidget {
-  final IconData ikon;
-  final String label;
-  final VoidCallback onTap;
-  const _AksiCepat({required this.ikon, required this.label, required this.onTap});
-
+class _RecentTransaction extends StatelessWidget {
+  final Pengeluaran p;
+  const _RecentTransaction({required this.p});
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: Warna.kartu,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(ikon, color: Warna.hijauUtama),
-            const SizedBox(width: 8),
-            Text(label, style: const TextStyle(fontWeight: FontWeight.w700, color: Warna.teks)),
-          ],
-        ),
+    final color = p.kategori.warna;
+    final metode = p.tunai ? 'Tunai' : 'Digital';
+    return GlassSurface(
+      radius: 20,
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: Color.alphaBlend(
+                color.withValues(alpha: .22),
+                Colors.white,
+              ),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(
+              p.kategori.ikon,
+              color: Color.lerp(color, Colors.black, .27),
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  p.kategori.nama,
+                  style: const TextStyle(
+                    color: SoftGlass.ink,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  '$metode · ${tanggalPendek(p.tanggal)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: SoftGlass.muted, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                rupiah(p.nominal),
+                textAlign: TextAlign.end,
+                style: const TextStyle(
+                  color: SoftGlass.ink,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

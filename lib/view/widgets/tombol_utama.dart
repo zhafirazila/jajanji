@@ -13,22 +13,28 @@ class TombolUtama extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Color(0xFF3DB866), Color(0xFF2A9A52)]),
-        borderRadius: BorderRadius.circular(14),
+        gradient: const LinearGradient(
+          colors: [Color(0xFFDDF9B4), Color(0xFFC9F58F)],
+        ),
+        borderRadius: BorderRadius.circular(28),
       ),
       // Material transparan + InkWell dipakai agar efek percikan saat ditekan
       // tetap terlihat di atas gradien
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(28),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 15),
             child: Center(
               child: Text(
                 label,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16),
+                style: const TextStyle(
+                  color: Color(0xFF075B48),
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
               ),
             ),
           ),

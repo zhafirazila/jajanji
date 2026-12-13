@@ -55,32 +55,66 @@ class ItemTransaksi extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(p.kategori.nama,
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                Text(keterangan,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                Text(
+                  p.kategori.nama,
+                  style: const TextStyle(
+                    color: Warna.teks,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  keterangan,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Warna.teksRedup, fontSize: 12),
+                ),
               ],
             ),
           ),
-          Text('${minus ? '-' : ''}${rupiah(p.nominal)}',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+          Text(
+            '${minus ? '-' : ''}${rupiah(p.nominal)}',
+            style: const TextStyle(
+              color: Warna.teks,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           // Menu titik tiga (US-04 AC-05): hanya Edit dan Hapus.
           // Opsi Simpan sebagai Favorit baru ditambahkan saat US-08 dikerjakan.
           if (onEdit != null || onHapus != null)
             PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert_rounded, color: Colors.white70, size: 20),
+              color: Warna.kartu,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+              icon: const Icon(
+                Icons.more_vert_rounded,
+                color: Warna.teksRedup,
+                size: 20,
+              ),
               onSelected: (v) {
                 if (v == 'edit') onEdit?.call();
                 // Hapus tidak langsung dijalankan, harus lewat dialog konfirmasi
-                if (v == 'hapus' && onHapus != null) konfirmasiHapus(context, onHapus!);
+                if (v == 'hapus' && onHapus != null) {
+                  konfirmasiHapus(context, onHapus!);
+                }
               },
               itemBuilder: (_) => const [
-                PopupMenuItem(value: 'edit', child: Text('Edit Pengeluaran')),
+                PopupMenuItem(
+                  value: 'edit',
+                  child: Row(
+                    children: [
+                      Icon(Icons.edit_outlined, color: Warna.hijauUtama),
+                      SizedBox(width: 10),
+                      Text('Edit Pengeluaran'),
+                    ],
+                  ),
+                ),
                 PopupMenuItem(
                   value: 'hapus',
-                  child: Text('Hapus Pengeluaran', style: TextStyle(color: Warna.merah)),
+                  child: Text(
+                    'Hapus Pengeluaran',
+                    style: TextStyle(color: Warna.merah),
+                  ),
                 ),
               ],
             ),
@@ -104,10 +138,15 @@ void konfirmasiHapus(BuildContext context, VoidCallback onYa) {
         child: Icon(Icons.delete_outline_rounded, color: Warna.merah),
       ),
       title: const Text('Hapus pengeluaran ini?', textAlign: TextAlign.center),
-      content: const Text('Transaksi yang dihapus tidak dapat dikembalikan.',
-          textAlign: TextAlign.center),
+      content: const Text(
+        'Transaksi yang dihapus tidak dapat dikembalikan.',
+        textAlign: TextAlign.center,
+      ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: const Text('Batal'),
+        ),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: Warna.merah),
           onPressed: () {

@@ -90,7 +90,9 @@ class PengeluaranViewModel extends ChangeNotifier {
   int get totalBulanIni {
     final now = DateTime.now();
     return _items
-        .where((p) => p.tanggal.year == now.year && p.tanggal.month == now.month)
+        .where(
+          (p) => p.tanggal.year == now.year && p.tanggal.month == now.month,
+        )
         .totalNominal;
   }
 
@@ -104,10 +106,11 @@ class PengeluaranViewModel extends ChangeNotifier {
   /// Riwayat: transaksi dikelompokkan per tanggal transaksi, tanggal terbaru di atas.
   /// Dalam satu tanggal diurutkan dari waktu pencatatan terbaru (US-04 AC-01 sampai AC-03).
   List<GrupHari> get riwayatPerHari {
-    final urut = [..._items]..sort((a, b) {
-      final hari = hanyaTanggal(b.tanggal).compareTo(hanyaTanggal(a.tanggal));
-      return hari != 0 ? hari : b.dicatatPada.compareTo(a.dicatatPada);
-    });
+    final urut = [..._items]
+      ..sort((a, b) {
+        final hari = hanyaTanggal(b.tanggal).compareTo(hanyaTanggal(a.tanggal));
+        return hari != 0 ? hari : b.dicatatPada.compareTo(a.dicatatPada);
+      });
     // Map mempertahankan urutan penambahan, jadi urutan hari tetap terbaru ke terlama
     final peta = <DateTime, List<Pengeluaran>>{};
     for (final p in urut) {
