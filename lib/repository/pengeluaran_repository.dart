@@ -25,6 +25,10 @@ abstract class PengeluaranRepository {
 /// Implementasi utama: menyimpan data permanen di database SQLite pada perangkat.
 /// Data tetap ada walaupun aplikasi ditutup (US-01 AC-09) dan tidak butuh internet (local-first).
 class PengeluaranRepositorySqlite implements PengeluaranRepository {
+  final String _file;
+  PengeluaranRepositorySqlite() : _file = 'jajanji.db';
+  PengeluaranRepositorySqlite.favorit() : _file = 'jajanji_favorit.db';
+
   static const _tabel = 'pengeluaran';
 
   /// Database dibuka sekali saja saat pertama dibutuhkan (lazy), lalu dipakai ulang.
@@ -35,7 +39,7 @@ class PengeluaranRepositorySqlite implements PengeluaranRepository {
 
   /// Membuka file database. Kalau file belum ada, onCreate membuat tabelnya.
   Future<Database> _bukaDatabase() async {
-    final lokasi = '${await getDatabasesPath()}/jajanji.db';
+    final lokasi = '${await getDatabasesPath()}/$_file';
     return openDatabase(
       lokasi,
       version: 1,

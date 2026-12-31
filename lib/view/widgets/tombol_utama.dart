@@ -1,42 +1,77 @@
-// LAYER: View (widget yang dipakai ulang).
-// Fungsi file: tombol hijau bergradien yang dipakai di seluruh aplikasi.
 import 'package:flutter/material.dart';
 
+import 'soft_glass.dart';
+
+/// Satu pola untuk seluruh aksi halaman. Letakkan di luar isi yang digulir,
+/// di dalam SafeArea halaman, agar tidak menutupi kolom terakhir.
 class TombolUtama extends StatelessWidget {
   final String label;
-  final VoidCallback onTap;
-  const TombolUtama({super.key, required this.label, required this.onTap});
+  final VoidCallback? onTap;
+  final String? alternatif;
+  final VoidCallback? onAlternatif;
+  final IconData? ikon;
+  const TombolUtama({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.alternatif,
+    this.onAlternatif,
+    this.ikon,
+  });
 
   @override
   Widget build(BuildContext context) {
-    // Container memberi gradien dan sudut tumpul
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFDDF9B4), Color(0xFFC9F58F)],
+    final media = MediaQuery.of(context);
+    final tinggi =
+        media.size.height - media.viewInsets.bottom - media.padding.vertical;
+    final ringkas = tinggi < 360;
+    final gaya = FilledButton.styleFrom(
+      minimumSize: Size(0, ringkas ? 48 : 54),
+      backgroundColor: SoftGlass.lime,
+      foregroundColor: SoftGlass.emerald,
+      shape: const StadiumBorder(),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+    );
+    final teks = Text(label, textAlign: TextAlign.center);
+    return Center(
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 520,
+          maxHeight: tinggi.clamp(0.0, double.infinity) * .62,
         ),
-        borderRadius: BorderRadius.circular(28),
-      ),
-      // Material transparan + InkWell dipakai agar efek percikan saat ditekan
-      // tetap terlihat di atas gradien
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(28),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 15),
-            child: Center(
-              child: Text(
-                label,
-                style: const TextStyle(
-                  color: Color(0xFF075B48),
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
+        child: SingleChildScrollView(
+          primary: false,
+          padding: EdgeInsets.fromLTRB(
+            20,
+            ringkas ? 2 : 10,
+            20,
+            ringkas ? 2 : 12,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (ikon == null)
+                FilledButton(style: gaya, onPressed: onTap, child: teks)
+              else
+                FilledButton.icon(
+                  style: gaya,
+                  onPressed: onTap,
+                  icon: Icon(ikon),
+                  label: teks,
                 ),
-              ),
-            ),
+              if (alternatif != null)
+                TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: SoftGlass.emerald,
+                    minimumSize: const Size(0, 48),
+                  ),
+                  onPressed: onAlternatif,
+                  child: Text(alternatif!, textAlign: TextAlign.center),
+                ),
+            ],
           ),
         ),
       ),

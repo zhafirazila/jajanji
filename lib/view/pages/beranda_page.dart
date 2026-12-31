@@ -7,7 +7,10 @@ import '../../shared/status.dart';
 import '../../viewmodel/navigasi_viewmodel.dart';
 import '../../viewmodel/pengeluaran_viewmodel.dart';
 import '../widgets/soft_glass.dart';
+import '../widgets/aksi_transaksi.dart';
+import '../widgets/pilih_favorit.dart';
 import 'form_pengeluaran_page.dart';
+import '../../viewmodel/profil_viewmodel.dart';
 
 /// US-06: hanya mengubah View, data tetap berasal dari ViewModel.
 class BerandaPage extends StatelessWidget {
@@ -32,7 +35,7 @@ class BerandaPage extends StatelessWidget {
                 vm.status == Status.loading || vm.status == Status.notStarted;
             final failed = vm.status == Status.error;
             return ListView(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 116),
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 6),
               children: [
                 const Text(
                   'jajanji.',
@@ -44,10 +47,10 @@ class BerandaPage extends StatelessWidget {
                     color: Color(0xFFE4FACD),
                   ),
                 ),
-                const SizedBox(height: 24),
-                const Text(
-                  'Halo, Zhafira! 👋',
-                  style: TextStyle(
+                const SizedBox(height: 18),
+                Text(
+                  context.watch<ProfilViewModel>().sapaan,
+                  style: const TextStyle(
                     fontSize: 23,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
@@ -134,29 +137,6 @@ class BerandaPage extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 18),
-                SizedBox(
-                  height: 56,
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: SoftGlass.lime,
-                      foregroundColor: SoftGlass.emerald,
-                      shape: const StadiumBorder(),
-                      elevation: 0,
-                    ),
-                    onPressed: loading || failed
-                        ? null
-                        : () => bukaFormPengeluaran(context),
-                    icon: const Icon(Icons.add_rounded, size: 26),
-                    label: const Text(
-                      'Tambah Pengeluaran',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
                 const SizedBox(height: 25),
                 Row(
                   children: [
@@ -221,7 +201,39 @@ class BerandaPage extends StatelessWidget {
                   ...vm.terakhirDicatat.map(
                     (p) => Padding(
                       padding: const EdgeInsets.only(bottom: 9),
-                      child: _RecentTransaction(p: p),
+                      child: Semantics(
+                        button: true,
+                        hint: 'Buka detail pengeluaran',
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            key: ValueKey('terakhir-${p.id}'),
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: () => bukaAksi(
+                              context,
+                              p,
+                              edit: () => bukaFormPengeluaran(context, awal: p),
+                              favorit: () => simpanFavorit(context, p),
+                              hapus: () async {
+                                try {
+                                  await vm.hapus(p.id!);
+                                } catch (_) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Transaksi belum terhapus. Coba lagi.',
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                }
+                              },
+                            ),
+                            child: _RecentTransaction(p: p),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
               ],
@@ -298,6 +310,11 @@ class _RecentTransaction extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+          const Icon(
+            Icons.chevron_right_rounded,
+            size: 18,
+            color: SoftGlass.muted,
           ),
         ],
       ),

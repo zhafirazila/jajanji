@@ -23,7 +23,7 @@ class RekapPage extends StatelessWidget {
           final rekap = rekapVm.hitung(data.items);
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 116),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
             children: [
               const Text(
                 'Rekap Pengeluaran',

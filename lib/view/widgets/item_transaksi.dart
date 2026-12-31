@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../model/pengeluaran.dart';
 import '../../shared/format.dart';
 import '../../shared/warna.dart';
+import 'aksi_transaksi.dart';
 
 /// Menampilkan satu transaksi: ikon kategori, nama, metode (plus catatan bila ada), dan nominal.
 /// Dipakai di Beranda (tanpa menu) dan Riwayat (dengan menu titik tiga Edit dan Hapus).
@@ -16,6 +17,7 @@ class ItemTransaksi extends StatelessWidget {
   final bool minus;
 
   /// Aksi saat menu Edit atau Hapus dipilih. Kalau keduanya null, menu titik tiga disembunyikan.
+  final VoidCallback? onFavorit;
   final VoidCallback? onEdit;
   final VoidCallback? onHapus;
 
@@ -24,6 +26,7 @@ class ItemTransaksi extends StatelessWidget {
     required this.pengeluaran,
     this.minus = false,
     this.onEdit,
+    this.onFavorit,
     this.onHapus,
   });
 
@@ -78,84 +81,21 @@ class ItemTransaksi extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
           ),
-          // Menu titik tiga (US-04 AC-05): hanya Edit dan Hapus.
-          // Opsi Simpan sebagai Favorit baru ditambahkan saat US-08 dikerjakan.
-          if (onEdit != null || onHapus != null)
-            PopupMenuButton<String>(
-              color: Warna.kartu,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
+          // Riwayat menyediakan aksi transaksi dan template (US-08).
+          if (onEdit != null || onHapus != null || onFavorit != null)
+            IconButton(
+              tooltip: 'Kelola transaksi',
+              icon: const Icon(Icons.more_vert_rounded, color: Warna.teksRedup),
+              onPressed: () => bukaAksi(
+                context,
+                p,
+                edit: onEdit,
+                favorit: onFavorit,
+                hapus: onHapus,
               ),
-              icon: const Icon(
-                Icons.more_vert_rounded,
-                color: Warna.teksRedup,
-                size: 20,
-              ),
-              onSelected: (v) {
-                if (v == 'edit') onEdit?.call();
-                // Hapus tidak langsung dijalankan, harus lewat dialog konfirmasi
-                if (v == 'hapus' && onHapus != null) {
-                  konfirmasiHapus(context, onHapus!);
-                }
-              },
-              itemBuilder: (_) => const [
-                PopupMenuItem(
-                  value: 'edit',
-                  child: Row(
-                    children: [
-                      Icon(Icons.edit_outlined, color: Warna.hijauUtama),
-                      SizedBox(width: 10),
-                      Text('Edit Pengeluaran'),
-                    ],
-                  ),
-                ),
-                PopupMenuItem(
-                  value: 'hapus',
-                  child: Text(
-                    'Hapus Pengeluaran',
-                    style: TextStyle(color: Warna.merah),
-                  ),
-                ),
-              ],
             ),
         ],
       ),
     );
   }
-}
-
-/// Dialog konfirmasi sebelum menghapus (US-04 AC-08 dan AC-09).
-/// [onYa] hanya dijalankan kalau pengguna menekan Hapus. Menekan Batal menutup dialog
-/// dan transaksi tetap tersimpan.
-void konfirmasiHapus(BuildContext context, VoidCallback onYa) {
-  showDialog(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      backgroundColor: Warna.kartu,
-      icon: const CircleAvatar(
-        radius: 28,
-        backgroundColor: Color(0xFFFDE8E8),
-        child: Icon(Icons.delete_outline_rounded, color: Warna.merah),
-      ),
-      title: const Text('Hapus pengeluaran ini?', textAlign: TextAlign.center),
-      content: const Text(
-        'Transaksi yang dihapus tidak dapat dikembalikan.',
-        textAlign: TextAlign.center,
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx),
-          child: const Text('Batal'),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: Warna.merah),
-          onPressed: () {
-            Navigator.pop(ctx); // tutup dialog dulu
-            onYa(); // baru jalankan penghapusan
-          },
-          child: const Text('Hapus'),
-        ),
-      ],
-    ),
-  );
 }

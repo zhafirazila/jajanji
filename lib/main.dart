@@ -1,11 +1,18 @@
 // LAYER: Titik masuk aplikasi.
 // Fungsi file: memilih sumber data, mendaftarkan semua ViewModel lewat MultiProvider,
 // lalu menjalankan aplikasi. Di sinilah tiga lapisan MVVM "disambungkan".
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
+
+import 'viewmodel/pengingat_viewmodel.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import 'repository/profil_repository.dart';
+import 'viewmodel/profil_viewmodel.dart';
+import 'viewmodel/favorit_viewmodel.dart';
 import 'repository/pengeluaran_repository.dart';
 import 'shared/warna.dart';
 import 'view/pages/gerbang_awal.dart';
@@ -22,14 +29,34 @@ void main() {
   final PengeluaranRepository repo = kIsWeb
       ? PengeluaranRepositoryMemori()
       : PengeluaranRepositorySqlite();
-  runApp(JajanjiApp(repository: repo));
+  runApp(
+    JajanjiApp(
+      repository: repo,
+      pengingat: !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+          ? PengingatAndroid()
+          : null,
+      profil: kIsWeb ? ProfilRepositoryMemori() : ProfilRepositorySqlite(),
+      favorit: kIsWeb
+          ? PengeluaranRepositoryMemori()
+          : PengeluaranRepositorySqlite.favorit(),
+    ),
+  );
 }
 
 /// Widget akar aplikasi.
 class JajanjiApp extends StatelessWidget {
   /// Repository yang akan disuntikkan ke ViewModel (dependency injection sederhana).
   final PengeluaranRepository repository;
-  const JajanjiApp({super.key, required this.repository});
+  final PengeluaranRepository? favorit;
+  final ProfilRepository? profil;
+  final LayananPengingat? pengingat;
+  const JajanjiApp({
+    this.pengingat,
+    super.key,
+    this.profil,
+    required this.repository,
+    this.favorit,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +64,18 @@ class JajanjiApp extends StatelessWidget {
     // halaman mana pun bisa membacanya lewat Consumer atau context.read.
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider(create: (_) => PengingatViewModel(pengingat)),
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (_) =>
+              ProfilViewModel(profil ?? ProfilRepositoryMemori())..muat(),
+        ),
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (_) =>
+              FavoritViewModel(favorit ?? PengeluaranRepositoryMemori())
+                ..muat(),
+        ),
         ChangeNotifierProvider(
           lazy: false, // dibuat langsung saat aplikasi mulai, tidak menunggu ada yang memintanya
           create: (_) => PengeluaranViewModel(repository)

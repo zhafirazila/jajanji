@@ -2,7 +2,7 @@
 // Fungsi file: menyimpan tab bawah yang sedang aktif.
 import 'package:flutter/foundation.dart';
 
-/// Tab: 0 Beranda, 1 Riwayat, 2 Rekap.
+/// Tab: 0 Beranda, 1 Riwayat, 2 Rekap, 3 Pengaturan. Catat membuka rute terpisah.
 /// Sengaja dijadikan ViewModel (bukan state lokal di MainShell) supaya halaman lain,
 /// misalnya layar Sukses, bisa memindahkan tab langsung tanpa callback berantai.
 class NavigasiViewModel extends ChangeNotifier {
